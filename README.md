@@ -18,52 +18,35 @@ ReviewWise helps small businesses in Luxembourg make better use of customer revi
 
 ## 3. How to run it
 
-### M3 — Windows setup
+1. Open a checkout of this repository and install 64-bit Python 3.11–3.15 and [Ollama](https://ollama.com/download).
+2. Run `setup.bat` on Windows or `bash setup.sh` on macOS/Linux. Initial setup downloads the Python dependencies and the `qwen2.5:3b` model.
+3. Run `start.bat` on Windows or `bash start.sh` on macOS/Linux. Keep the launcher open while using the app in your browser.
+4. Select the reporting week, then paste one review per line or upload a UTF-8 CSV with a `review` column. Try [Workbook1.csv](examples/Workbook1.csv) for a sample.
+5. Click **Find my next improvements**. Open **Review evidence** to check the original passages behind the report.
 
-1. [Download the Windows package](https://github.com/abdai-eman/reviewwise-ai/raw/refs/heads/main/download/ReviewWise-M3-Windows.zip).
-2. Right-click the ZIP, choose **Extract All**, and open the extracted folder.
-3. Double-click **`START_REVIEWWISE.bat`** and keep its window open. ReviewWise opens in your browser.
-
-The Windows package includes Python and the app dependencies. On first launch, internet access is needed if the launcher has to install Ollama or download the `qwen2.5:3b` model. Wait for local AI setup to finish before running an analysis. If WinGet is unavailable, [install Ollama for Windows](https://ollama.com/download/windows) first, then follow the three steps above.
-
-### Try the test CSV
-
-1. Open [Workbook1.csv](examples/Workbook1.csv) and click **Download raw file** on GitHub, or [download it directly](https://github.com/abdai-eman/reviewwise-ai/raw/refs/heads/main/examples/Workbook1.csv).
-2. In ReviewWise, open **Analyse reviews**, select a reporting week, and upload the CSV.
-3. Click **Find my next improvements** to analyse the 50 reviews.
-4. Open **Review evidence** to see the original passages behind the findings.
-
-You can also paste one review per line or upload your own UTF-8 CSV with a `review` column.
-
-### M3 demo
-
-The video was recorded from the running application. [Watch the ReviewWise demo on YouTube](https://www.youtube.com/watch?v=BEC7LJjvb2o).
-
-### M4 — Run the evaluation
-
-With Ollama running and the environment set up (`setup.sh` or `setup.bat`), run this from the repository root:
-
-```bash
-.venv/bin/python evaluation/run_eval.py --system model --label my-run
-```
-
-On Windows, use `.venv\Scripts\python`. The scores are written to `evaluation/results/my-run.json`. See [evaluation/README.md](evaluation/README.md) for all options.
+The [M3 demo](https://www.youtube.com/watch?v=BEC7LJjvb2o) shows the earlier application.
 
 ## 4. Architecture
 
-![ReviewWise M3 architecture](docs/architecture.svg)
+![ReviewWise local architecture](docs/architecture.svg)
 
-The Streamlit interface passes reviews to a background worker, which calls Ollama on the same computer. Qwen returns complaint categories and references to passages containing complaints or praise. Python validates those references, counts distinct reviews per complaint category, and builds the report. A temporary session cache can reuse validated results. Users can save reports locally or export them. Review text stays on the computer during analysis. Initial setup contacts external services to download software and model files. Local inference requires no API key.
+Streamlit passes numbered reviews to a background worker. Python sends one review and its evidence units to local Ollama. Qwen returns complaint categories and evidence unit numbers for complaints and praise. Python validates the response, restores the original quotations, and applies precise German and Luxembourgish phrase rules where they match. The session cache stores validated AI evidence for reuse. Python counts each review once per category, builds the report, and offers local saving and export. The Ollama client uses a fixed loopback address. Setup can download software and weights. Analysis uses no remote API or API key.
 
 ## 5. AI components
 
-In M2, we tested local Qwen2.5 3B on fictional multilingual reviews. The scripts, prompts, and outputs are preserved in the [M2 experiments](experiments/README.md).
+**Model and prompt.** The app runs **Qwen2.5 3B (`qwen2.5:3b`)** via local Ollama at temperature 0. The [compact prompt](reviewwise/prompts.py) covers English, French, German and Luxembourgish. [Configuration](reviewwise/config.py) fixes the model, loopback address and complaint categories.
 
-In M3, the app uses **Qwen2.5 3B (`qwen2.5:3b`)** through the local Ollama API. The repository contains the [extraction prompt](reviewwise/prompts.py), [model and category configuration](reviewwise/config.py), and [analysis pipeline](reviewwise/pipeline.py).
+**Validation and routing.** The [evidence decoder](reviewwise/evidence.py) validates review IDs, category IDs and evidence indices. The [pipeline](reviewwise/pipeline.py) checks that quotations occur verbatim in the original review. The [hybrid rules](reviewwise/keywords.py) match short German and Luxembourgish clauses using the original text as evidence. Unmatched and ambiguous clauses use the model result. An exact rule can add a missing complaint or correct a `cold_coffee` label on the same passage. Mixed-language reviews use the same path.
 
-Fresh review analysis calls the actual model to identify complaints and positive feedback. Python checks the returned evidence references against the supplied reviews and counts each review once per complaint category. The report shows the counts alongside the original passages. Suggested actions use fixed templates tied to the extracted categories. A saved report can be reopened without another model call.
+**Checking the candidate.** Run the original keyword baseline, M4 AI-only mode and the hybrid on the same 70 cases. Use separate names for result files.
 
-In M4, we evaluated the model on 70 labelled reviews and made five changes based on the results. The app now sends one review per model request, splits review text on "and" as well as "but", and the [prompt](reviewwise/prompts.py) gives clearer category rules with French, German and Luxembourgish hint words. The model itself is unchanged.
+```bash
+.venv/bin/python evaluation/run_eval.py --system keyword --label final-keyword-check
+.venv/bin/python evaluation/run_eval.py --system model --label final-m4-check
+.venv/bin/python evaluation/run_eval.py --system hybrid --label final-hybrid-check
+```
+
+On Windows, use `.venv\Scripts\python`. The two model modes need local Ollama running. Each run produces metrics including per-language F1 and a CSV with the per-review predictions. See the [M4 evaluation notes](evaluation/README.md) for the original benchmark.
 
 ## 6. Evaluation
 

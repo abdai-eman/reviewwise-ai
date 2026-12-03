@@ -18,6 +18,7 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -63,13 +64,9 @@ def run_keyword(cases):
     return predictions, {"total_seconds": time.perf_counter() - start, "request_seconds": [], "failures": 0, "ai_requests": 0}
 
 
-def run_model(cases, group_size=None, warmup=True):
+def run_model(cases, group_size=None, warmup=True, *, hybrid=False):
     from reviewwise import pipeline
     from reviewwise.pipeline import Review, analyze_reviews
-
-    if group_size:
-        # Experiment only: replace the app's grouping (<=4 reviews, <=1500 bytes) with fixed-size groups.
-        pipeline.review_groups = lambda reviews: (reviews[i:i + group_size] for i in range(0, len(reviews), group_size))
 
     timings = []
     original = pipeline.extract_group
@@ -81,15 +78,18 @@ def run_model(cases, group_size=None, warmup=True):
         finally:
             timings.append(time.perf_counter() - started)
 
-    pipeline.extract_group = timed
-    if warmup:  # load the model into memory so latency measures analysis, not model loading
-        analyze_reviews([Review(1, "Warm-up review.")])
-        timings.clear()
-    reviews = [Review(number, case["review"]) for number, case in enumerate(cases, 1)]
-    start = time.perf_counter()
-    result = analyze_reviews(reviews)
-    total = time.perf_counter() - start
-    pipeline.extract_group = original
+    def fixed_groups(reviews):
+        return (reviews[i:i + group_size] for i in range(0, len(reviews), group_size))
+
+    groups = fixed_groups if group_size else pipeline.review_groups
+    with patch.object(pipeline, "extract_group", timed), patch.object(pipeline, "review_groups", groups):
+        if warmup:  # Exclude model load time from the measurements.
+            analyze_reviews([Review(1, "Warm-up review.")], hybrid=hybrid)
+            timings.clear()
+        reviews = [Review(number, case["review"]) for number, case in enumerate(cases, 1)]
+        start = time.perf_counter()
+        result = analyze_reviews(reviews, hybrid=hybrid)
+        total = time.perf_counter() - start
     if result.stop_reason:
         print(f"WARNING: analysis stopped early: {result.stop_reason}", file=sys.stderr)
     by_number = {a.review.number: {c.category for c in a.extraction.complaints} for a in result.analyses}
@@ -151,24 +151,31 @@ def latency(info, n_cases):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--system", choices=["model", "keyword"], required=True)
+    parser.add_argument("--system", choices=["model", "keyword", "hybrid"], required=True)
     parser.add_argument("--label", required=True, help="Name for the result files, e.g. m3-model.")
     parser.add_argument("--set", default="all", choices=["all", "workbook", "hard"])
     parser.add_argument("--group-size", type=int, help="Experiment: fixed number of reviews per AI request.")
     parser.add_argument("--no-warmup", action="store_true")
     args = parser.parse_args()
 
+    if args.group_size is not None and args.group_size < 1:
+        parser.error("--group-size must be at least 1")
     cases = load_cases(subset=args.set)
     if args.system == "keyword":
         predictions, info = run_keyword(cases)
     else:
-        predictions, info = run_model(cases, args.group_size, warmup=not args.no_warmup)
+        predictions, info = run_model(cases, args.group_size, warmup=not args.no_warmup, hybrid=args.system == "hybrid")
 
     sets = sorted({case["set"] for case in cases})
     metrics = {"overall": score(cases, predictions)}
     for name in sets:
         chosen = [(c, p) for c, p in zip(cases, predictions) if c["set"] == name]
         metrics[name] = score([c for c, _ in chosen], [p for _, p in chosen])
+
+    by_language = {}
+    for language in sorted({case["language"] for case in cases}):
+        chosen = [(c, p) for c, p in zip(cases, predictions) if c["language"] == language]
+        by_language[language] = score([c for c, _ in chosen], [p for _, p in chosen])
 
     RESULTS.mkdir(parents=True, exist_ok=True)
     document = {
@@ -178,6 +185,7 @@ def main():
         "failures": info["failures"], "ai_requests": info["ai_requests"],
         "model": info.get("model"), "model_digest": info.get("model_digest"),
         "metrics": metrics,
+        "by_language": by_language,
     }
     (RESULTS / f"{args.label}.json").write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     with open(RESULTS / f"{args.label}_cases.csv", "w", encoding="utf-8", newline="") as handle:
