@@ -90,6 +90,7 @@ In M4, the approach stayed local, so there is still no API fee. Analysis takes a
 - **M2:** ChatGPT assisted with code and prompts, and Qwen2.5 3B was used in the experiments.
 - **M3:** Codex assisted with implementation, automated tests, and documentation.
 - **M4:** Claude Code assisted evaluation script set up, implemented the five fixes, and documentation.
+- OpenAI Codex helped review the codebase, implement and test the hybrid classifier, run the 70-case development benchmark, and draft the technical documentation and slides. We ran the full hybrid benchmark on Windows and confirmed it completed all 70 cases with zero failures.
 
 ## 10. Who did what
 
