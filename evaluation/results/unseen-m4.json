@@ -1,0 +1,262 @@
+{
+  "label": "unseen-m4",
+  "system": "model",
+  "group_size": "app default",
+  "run_at": "2026-12-07T19:45:12+01:00",
+  "cases_file": "evaluation/unseen_cases.csv",
+  "code_version": "M4-submission",
+  "latency": {
+    "total_seconds": 4.29,
+    "seconds_per_review": 0.286,
+    "request_median_seconds": 0.24,
+    "request_max_seconds": 0.39
+  },
+  "failures": 0,
+  "ai_requests": 15,
+  "model": "qwen2.5:3b",
+  "model_digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+  "metrics": {
+    "overall": {
+      "cases": 15,
+      "exact_match": 0.5333333333333333,
+      "complaint_detection_accuracy": 0.6666666666666666,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666,
+      "tp": 8,
+      "fp": 0,
+      "fn": 8,
+      "count_abs_error": 8,
+      "gold_counts": {
+        "slow_service": 3,
+        "cold_coffee": 2,
+        "high_prices": 2,
+        "dirty_tables": 3,
+        "incorrect_order": 3,
+        "unfriendly_staff": 2,
+        "other": 1
+      },
+      "predicted_counts": {
+        "slow_service": 1,
+        "cold_coffee": 2,
+        "high_prices": 0,
+        "dirty_tables": 2,
+        "incorrect_order": 2,
+        "unfriendly_staff": 1,
+        "other": 0
+      },
+      "top_issue_gold": [
+        "dirty_tables",
+        "incorrect_order",
+        "slow_service"
+      ],
+      "top_issue_predicted": [
+        "cold_coffee",
+        "dirty_tables",
+        "incorrect_order"
+      ]
+    },
+    "unseen": {
+      "cases": 15,
+      "exact_match": 0.5333333333333333,
+      "complaint_detection_accuracy": 0.6666666666666666,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666,
+      "tp": 8,
+      "fp": 0,
+      "fn": 8,
+      "count_abs_error": 8,
+      "gold_counts": {
+        "slow_service": 3,
+        "cold_coffee": 2,
+        "high_prices": 2,
+        "dirty_tables": 3,
+        "incorrect_order": 3,
+        "unfriendly_staff": 2,
+        "other": 1
+      },
+      "predicted_counts": {
+        "slow_service": 1,
+        "cold_coffee": 2,
+        "high_prices": 0,
+        "dirty_tables": 2,
+        "incorrect_order": 2,
+        "unfriendly_staff": 1,
+        "other": 0
+      },
+      "top_issue_gold": [
+        "dirty_tables",
+        "incorrect_order",
+        "slow_service"
+      ],
+      "top_issue_predicted": [
+        "cold_coffee",
+        "dirty_tables",
+        "incorrect_order"
+      ]
+    }
+  },
+  "by_language": {
+    "English": {
+      "cases": 3,
+      "exact_match": 0.6666666666666666,
+      "complaint_detection_accuracy": 0.6666666666666666,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "f1": 0.8,
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "count_abs_error": 1,
+      "gold_counts": {
+        "slow_service": 1,
+        "cold_coffee": 0,
+        "high_prices": 1,
+        "dirty_tables": 0,
+        "incorrect_order": 1,
+        "unfriendly_staff": 0,
+        "other": 0
+      },
+      "predicted_counts": {
+        "slow_service": 1,
+        "cold_coffee": 0,
+        "high_prices": 0,
+        "dirty_tables": 0,
+        "incorrect_order": 1,
+        "unfriendly_staff": 0,
+        "other": 0
+      },
+      "top_issue_gold": [
+        "high_prices",
+        "incorrect_order",
+        "slow_service"
+      ],
+      "top_issue_predicted": [
+        "incorrect_order",
+        "slow_service"
+      ]
+    },
+    "French": {
+      "cases": 3,
+      "exact_match": 0.6666666666666666,
+      "complaint_detection_accuracy": 0.6666666666666666,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "f1": 0.8,
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "count_abs_error": 1,
+      "gold_counts": {
+        "slow_service": 0,
+        "cold_coffee": 1,
+        "high_prices": 0,
+        "dirty_tables": 1,
+        "incorrect_order": 0,
+        "unfriendly_staff": 1,
+        "other": 0
+      },
+      "predicted_counts": {
+        "slow_service": 0,
+        "cold_coffee": 1,
+        "high_prices": 0,
+        "dirty_tables": 1,
+        "incorrect_order": 0,
+        "unfriendly_staff": 0,
+        "other": 0
+      },
+      "top_issue_gold": [
+        "cold_coffee",
+        "dirty_tables",
+        "unfriendly_staff"
+      ],
+      "top_issue_predicted": [
+        "cold_coffee",
+        "dirty_tables"
+      ]
+    },
+    "German": {
+      "cases": 3,
+      "exact_match": 0.6666666666666666,
+      "complaint_detection_accuracy": 0.6666666666666666,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "f1": 0.8,
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "count_abs_error": 1,
+      "gold_counts": {
+        "slow_service": 1,
+        "cold_coffee": 0,
+        "high_prices": 0,
+        "dirty_tables": 1,
+        "incorrect_order": 1,
+        "unfriendly_staff": 0,
+        "other": 0
+      },
+      "predicted_counts": {
+        "slow_service": 0,
+        "cold_coffee": 0,
+        "high_prices": 0,
+        "dirty_tables": 1,
+        "incorrect_order": 1,
+        "unfriendly_staff": 0,
+        "other": 0
+      },
+      "top_issue_gold": [
+        "dirty_tables",
+        "incorrect_order",
+        "slow_service"
+      ],
+      "top_issue_predicted": [
+        "dirty_tables",
+        "incorrect_order"
+      ]
+    },
+    "Luxembourgish": {
+      "cases": 6,
+      "exact_match": 0.3333333333333333,
+      "complaint_detection_accuracy": 0.6666666666666666,
+      "precision": 1.0,
+      "recall": 0.2857142857142857,
+      "f1": 0.4444444444444445,
+      "tp": 2,
+      "fp": 0,
+      "fn": 5,
+      "count_abs_error": 5,
+      "gold_counts": {
+        "slow_service": 1,
+        "cold_coffee": 1,
+        "high_prices": 1,
+        "dirty_tables": 1,
+        "incorrect_order": 1,
+        "unfriendly_staff": 1,
+        "other": 1
+      },
+      "predicted_counts": {
+        "slow_service": 0,
+        "cold_coffee": 1,
+        "high_prices": 0,
+        "dirty_tables": 0,
+        "incorrect_order": 0,
+        "unfriendly_staff": 1,
+        "other": 0
+      },
+      "top_issue_gold": [
+        "cold_coffee",
+        "dirty_tables",
+        "high_prices",
+        "incorrect_order",
+        "other",
+        "slow_service",
+        "unfriendly_staff"
+      ],
+      "top_issue_predicted": [
+        "cold_coffee",
+        "unfriendly_staff"
+      ]
+    }
+  }
+}

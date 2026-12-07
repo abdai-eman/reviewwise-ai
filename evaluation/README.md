@@ -138,8 +138,8 @@ Each change is committed separately on the `m4-evaluation` branch: issue 1 [aac8
 
 ## Final evaluation on 15 unseen cases
 
-> **Status: dataset and keyword baseline done; model runs still to do on a laptop with Ollama.**
-> Owner: MAKNI Abdourrahmane. Drafted with Claude; labels to be checked by hand before the model runs.
+> **Status: run on 7 December 2026 (qwen2.5:3b via Ollama 0.40.21, Windows laptop).**
+> Owner: MAKNI Abdourrahmane. Cases drafted with Claude; labels checked and approved by MAKNI Abdourrahmane.
 
 The M4 cases were used to tune the prompts and to write the keyword lists, so their scores are optimistic.
 [`unseen_cases.csv`](unseen_cases.csv) holds 15 new fictional reviews that were kept away from the
@@ -169,25 +169,51 @@ for every version. Each JSON result records the code version it ran.
 
 ### Results
 
-| Version | F1: original 70 | F1: new 15 | Precision (new) | Recall (new) | Median / worst request (new) |
-|---|---|---|---|---|---|
-| Keyword baseline | 0.86 | **0.25** | 38% | 19% | n/a |
-| M3 AI | 0.71 | to run | | | |
-| M4 AI | 0.83 | to run | | | |
-| Final candidate (hybrid) | to run | to run | | | |
+All four versions ran on the same 15 cases with the same script. Latency excludes model loading (one
+warm-up request).
 
-**Observed so far.**
-- The keyword baseline falls from F1 0.86 to 0.25 on new reviews. This confirms the caveat above: its
-  word lists were written after seeing the original cases. It also counts negated words as complaints
-  (N08 "keineswegs kalt", N14 "guer net kal").
-- None of the final candidate's German and Luxembourgish phrase rules (`reviewwise/keywords.py`) match
-  any of the 15 new reviews. On this set the hybrid therefore depends on the model alone, so its result
-  should be the same as M4 AI-only. The rules match whole clauses from the original cases.
+| Version | F1: original 70 | F1: new 15 | Precision | Recall | Exact match | Count error | Median / worst request | s / review |
+|---|---|---|---|---|---|---|---|---|
+| Keyword baseline | 0.86 | **0.25** | 38% | 19% | 20% | 10 | n/a | <0.001 |
+| M3 AI (`M3-submission`) | 0.71 | **0.45** | 83% | 31% | 33% | 12 | 0.63 s / 3.75 s | 0.51 |
+| M4 AI (`M4-submission`) | 0.83 | **0.67** | 100% | 50% | 53% | 8 | 0.24 s / 0.39 s | 0.29 |
+| Final candidate (hybrid, `e6de377`) | not measured here | **0.67** | 100% | 50% | 53% | 8 | 0.24 s / 0.42 s | 0.29 |
+
+F1 by language on the new cases (number of cases):
+
+| Version | English (3) | French (3) | German (3) | Luxembourgish (6) |
+|---|---|---|---|---|
+| Keyword baseline | 0.33 | 0.00 | 0.00 | 0.40 |
+| M3 AI | 0.50 | 0.50 | 0.50 | 0.40 |
+| M4 AI | 0.80 | 0.80 | 0.80 | 0.44 |
+| Final candidate | 0.80 | 0.80 | 0.80 | 0.44 |
+
+**Reading the results.**
+- **The ranking changes on new data.** On the original 70 cases the keyword baseline looked best
+  (F1 0.86). On new reviews it is the worst (F1 0.25): its word lists were written after seeing the
+  original cases, and it counts negated words as complaints (N08 "keineswegs kalt", N14 "guer net kal").
+- **The M4 fixes carry over to new reviews.** F1 rises from 0.45 (M3) to 0.67 (M4), and the worst
+  request falls from 3.75 s to 0.39 s. M4 and the final candidate reported no false complaint
+  (precision 100%), but they find only half of the real ones (recall 50%).
+- **The hybrid rules have no effect on new reviews.** The final candidate made exactly the same
+  predictions as M4 on all 15 cases. None of the German and Luxembourgish phrase rules in
+  [`reviewwise/keywords.py`](../reviewwise/keywords.py) matches any new review, because they match whole
+  clauses written like the original cases.
+- **Luxembourgish remains the weakest language** (F1 0.44), as in M4 (0.50 on the original cases).
+- **The top issue is still wrong.** The most frequent real complaints are dirty tables, incorrect
+  order and slow service (3 reviews each). The final candidate reports cold coffee, dirty tables and incorrect
+  order, so slow service would be missing from the owner's top issues.
+- **The sample is small.** With 15 cases, one review changes F1 noticeably, so differences between
+  versions are indicative only.
 
 ### Failure cases
 
-Fill in from `results/unseen-final_cases.csv` after the run (at least three, verbatim).
+The final candidate got 7 of 15 cases wrong: all 4 sarcastic reviews (N02, N06, N09, N15), two reviews
+where only one of two complaints was found (N11, N12) and one Luxembourgish review where nothing was
+found (N13). Three representative cases, verbatim from `results/unseen-final_cases.csv`:
 
 | Case | Review | Expected | Actual | Likely reason |
 |---|---|---|---|---|
-| | | | | |
+| N09 | Super, nach 25 Minuten kam endlich jemand an unseren Tisch. | slow_service | (none) | Sarcasm. The positive words "Super" and "endlich" hide the complaint, and the review never uses a direct word such as "langsam" or "warten". The model missed all four sarcastic reviews, in every language. |
+| N12 | Den Dësch war knaschteg an d'Serveuse huet eis net emol gegréisst. | dirty_tables; unfriendly_staff | unfriendly_staff | Two complaints, only one found. The review is split into two units on "an", but the 3B model labels only one of them, the same pattern as H08 in M4. "knaschteg" (dirty) is probably not understood. |
+| N13 | Ech hat e Cappuccino bestallt a krut en Espresso, an d'Musek war vill ze haart. | incorrect_order; other | (none) | Luxembourgish, nothing found. The model does not recognise "bestallt … krut" (ordered … got) as a wrong order or "ze haart" (too loud) as a complaint. M3 labelled this review `cold_coffee`, the same fallback seen in M4 (W23). |

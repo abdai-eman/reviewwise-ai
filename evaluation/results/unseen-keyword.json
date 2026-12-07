@@ -2,7 +2,7 @@
   "label": "unseen-keyword",
   "system": "keyword",
   "group_size": "app default",
-  "run_at": "2026-12-06T20:18:54+01:00",
+  "run_at": "2026-12-07T19:43:24+01:00",
   "cases_file": "evaluation/unseen_cases.csv",
   "code_version": null,
   "latency": {
