@@ -5,15 +5,21 @@ Usage (from the repository root, with Ollama running):
     .venv/bin/python evaluation/run_eval.py --system model --label m3-model
     .venv/bin/python evaluation/run_eval.py --system model --group-size 1 --label exp-group1
 
+Final evaluation on new, unseen cases (see evaluation/README.md):
+    .venv/bin/python evaluation/run_eval.py --system hybrid --cases evaluation/unseen_cases.csv --label unseen-final
+    .venv/bin/python evaluation/run_eval.py --system model --code ../rw-m3 --cases evaluation/unseen_cases.csv --label unseen-m3
+
 Each run writes evaluation/results/<label>.json (metrics) and <label>_cases.csv
 (every case with gold and predicted labels) and prints a Markdown results row.
 """
 
 import argparse
+import inspect
 import csv
 import json
 import re
 import statistics
+import subprocess
 import sys
 import time
 from datetime import datetime
@@ -64,9 +70,33 @@ def run_keyword(cases):
     return predictions, {"total_seconds": time.perf_counter() - start, "request_seconds": [], "failures": 0, "ai_requests": 0}
 
 
+def use_code(path):
+    """Import the reviewwise package from another checkout, e.g. a worktree at tag M3-submission."""
+    path = Path(path).resolve()
+    if not (path / "reviewwise/pipeline.py").is_file():
+        raise SystemExit(f"--code {path}: no reviewwise/pipeline.py there")
+    for name in [name for name in sys.modules if name == "reviewwise" or name.startswith("reviewwise.")]:
+        del sys.modules[name]
+    sys.path.insert(0, str(path))
+    return path
+
+
+def code_version(path):
+    try:
+        return subprocess.run(["git", "-C", str(path), "describe", "--tags", "--always", "--dirty"],
+                              capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
 def run_model(cases, group_size=None, warmup=True, *, hybrid=False):
     from reviewwise import pipeline
     from reviewwise.pipeline import Review, analyze_reviews
+
+    # Versions before the final candidate (M3, M4) have no hybrid switch: they are AI-only.
+    options = {"hybrid": hybrid} if "hybrid" in inspect.signature(analyze_reviews).parameters else {}
+    if hybrid and not options:
+        raise SystemExit("This version of the code has no hybrid mode; use --system model.")
 
     timings = []
     original = pipeline.extract_group
@@ -84,11 +114,11 @@ def run_model(cases, group_size=None, warmup=True, *, hybrid=False):
     groups = fixed_groups if group_size else pipeline.review_groups
     with patch.object(pipeline, "extract_group", timed), patch.object(pipeline, "review_groups", groups):
         if warmup:  # Exclude model load time from the measurements.
-            analyze_reviews([Review(1, "Warm-up review.")], hybrid=hybrid)
+            analyze_reviews([Review(1, "Warm-up review.")], **options)
             timings.clear()
         reviews = [Review(number, case["review"]) for number, case in enumerate(cases, 1)]
         start = time.perf_counter()
-        result = analyze_reviews(reviews, hybrid=hybrid)
+        result = analyze_reviews(reviews, **options)
         total = time.perf_counter() - start
     if result.stop_reason:
         print(f"WARNING: analysis stopped early: {result.stop_reason}", file=sys.stderr)
@@ -153,14 +183,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--system", choices=["model", "keyword", "hybrid"], required=True)
     parser.add_argument("--label", required=True, help="Name for the result files, e.g. m3-model.")
-    parser.add_argument("--set", default="all", choices=["all", "workbook", "hard"])
+    parser.add_argument("--set", default="all", help="Only cases whose set column has this value (default: all).")
+    parser.add_argument("--cases", type=Path, default=CASES, help="Cases CSV (default: evaluation/cases.csv).")
+    parser.add_argument("--code", type=Path, help="Evaluate the reviewwise code in another checkout, e.g. ../rw-m3.")
     parser.add_argument("--group-size", type=int, help="Experiment: fixed number of reviews per AI request.")
     parser.add_argument("--no-warmup", action="store_true")
     args = parser.parse_args()
 
     if args.group_size is not None and args.group_size < 1:
         parser.error("--group-size must be at least 1")
-    cases = load_cases(subset=args.set)
+    cases = load_cases(args.cases, subset=args.set)
+    if not cases:
+        parser.error(f"no cases in {args.cases} for --set {args.set}")
+    code = use_code(args.code) if args.code else ROOT
     if args.system == "keyword":
         predictions, info = run_keyword(cases)
     else:
@@ -181,6 +216,8 @@ def main():
     document = {
         "label": args.label, "system": args.system, "group_size": args.group_size or "app default",
         "run_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "cases_file": args.cases.resolve().relative_to(ROOT).as_posix() if args.cases.resolve().is_relative_to(ROOT) else str(args.cases),
+        "code_version": code_version(code) if args.system != "keyword" else None,
         "latency": latency(info, len(cases)),
         "failures": info["failures"], "ai_requests": info["ai_requests"],
         "model": info.get("model"), "model_digest": info.get("model_digest"),

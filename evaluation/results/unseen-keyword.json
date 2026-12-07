@@ -1,0 +1,255 @@
+{
+  "label": "unseen-keyword",
+  "system": "keyword",
+  "group_size": "app default",
+  "run_at": "2026-12-06T20:18:54+01:00",
+  "cases_file": "evaluation/unseen_cases.csv",
+  "code_version": null,
+  "latency": {
+    "total_seconds": 0.0,
+    "seconds_per_review": 0.0,
+    "request_median_seconds": null,
+    "request_max_seconds": null
+  },
+  "failures": 0,
+  "ai_requests": 0,
+  "model": null,
+  "model_digest": null,
+  "metrics": {
+    "overall": {
+      "cases": 15,
+      "exact_match": 0.2,
+      "complaint_detection_accuracy": 0.26666666666666666,
+      "precision": 0.375,
+      "recall": 0.1875,
+      "f1": 0.25,
+      "tp": 3,
+      "fp": 5,
+      "fn": 13,
+      "count_abs_error": 10,
+      "gold_counts": {
+        "slow_service": 3,
+        "cold_coffee": 2,
+        "high_prices": 2,
+        "dirty_tables": 3,
+        "incorrect_order": 3,
+        "unfriendly_staff": 2,
+        "other": 1
+      },
+      "predicted_counts": {
+        "slow_service": 3,
+        "cold_coffee": 3,
+        "high_prices": 1,
+        "dirty_tables": 0,
+        "incorrect_order": 0,
+        "unfriendly_staff": 1,
+        "other": 0
+      },
+      "top_issue_gold": [
+        "dirty_tables",
+        "incorrect_order",
+        "slow_service"
+      ],
+      "top_issue_predicted": [
+        "cold_coffee",
+        "slow_service"
+      ]
+    },
+    "unseen": {
+      "cases": 15,
+      "exact_match": 0.2,
+      "complaint_detection_accuracy": 0.26666666666666666,
+      "precision": 0.375,
+      "recall": 0.1875,
+      "f1": 0.25,
+      "tp": 3,
+      "fp": 5,
+      "fn": 13,
+      "count_abs_error": 10,
+      "gold_counts": {
+        "slow_service": 3,
+        "cold_coffee": 2,
+        "high_prices": 2,
+        "dirty_tables": 3,
+        "incorrect_order": 3,
+        "unfriendly_staff": 2,
+        "other": 1
+      },
+      "predicted_counts": {
+        "slow_service": 3,
+        "cold_coffee": 3,
+        "high_prices": 1,
+        "dirty_tables": 0,
+        "incorrect_order": 0,
+        "unfriendly_staff": 1,
+        "other": 0
+      },
+      "top_issue_gold": [
+        "dirty_tables",
+        "incorrect_order",
+        "slow_service"
+      ],
+      "top_issue_predicted": [
+        "cold_coffee",
+        "slow_service"
+      ]
+    }
+  },
+  "by_language": {
+    "English": {
+      "cases": 3,
+      "exact_match": 0.0,
+      "complaint_detection_accuracy": 0.3333333333333333,
+      "precision": 0.3333333333333333,
+      "recall": 0.3333333333333333,
+      "f1": 0.3333333333333333,
+      "tp": 1,
+      "fp": 2,
+      "fn": 2,
+      "count_abs_error": 4,
+      "gold_counts": {
+        "slow_service": 1,
+        "cold_coffee": 0,
+        "high_prices": 1,
+        "dirty_tables": 0,
+        "incorrect_order": 1,
+        "unfriendly_staff": 0,
+        "other": 0
+      },
+      "predicted_counts": {
+        "slow_service": 2,
+        "cold_coffee": 0,
+        "high_prices": 0,
+        "dirty_tables": 0,
+        "incorrect_order": 0,
+        "unfriendly_staff": 1,
+        "other": 0
+      },
+      "top_issue_gold": [
+        "high_prices",
+        "incorrect_order",
+        "slow_service"
+      ],
+      "top_issue_predicted": [
+        "slow_service"
+      ]
+    },
+    "French": {
+      "cases": 3,
+      "exact_match": 0.3333333333333333,
+      "complaint_detection_accuracy": 0.3333333333333333,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "count_abs_error": 3,
+      "gold_counts": {
+        "slow_service": 0,
+        "cold_coffee": 1,
+        "high_prices": 0,
+        "dirty_tables": 1,
+        "incorrect_order": 0,
+        "unfriendly_staff": 1,
+        "other": 0
+      },
+      "predicted_counts": {
+        "slow_service": 0,
+        "cold_coffee": 0,
+        "high_prices": 0,
+        "dirty_tables": 0,
+        "incorrect_order": 0,
+        "unfriendly_staff": 0,
+        "other": 0
+      },
+      "top_issue_gold": [
+        "cold_coffee",
+        "dirty_tables",
+        "unfriendly_staff"
+      ],
+      "top_issue_predicted": []
+    },
+    "German": {
+      "cases": 3,
+      "exact_match": 0.0,
+      "complaint_detection_accuracy": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 2,
+      "fn": 3,
+      "count_abs_error": 5,
+      "gold_counts": {
+        "slow_service": 1,
+        "cold_coffee": 0,
+        "high_prices": 0,
+        "dirty_tables": 1,
+        "incorrect_order": 1,
+        "unfriendly_staff": 0,
+        "other": 0
+      },
+      "predicted_counts": {
+        "slow_service": 0,
+        "cold_coffee": 1,
+        "high_prices": 1,
+        "dirty_tables": 0,
+        "incorrect_order": 0,
+        "unfriendly_staff": 0,
+        "other": 0
+      },
+      "top_issue_gold": [
+        "dirty_tables",
+        "incorrect_order",
+        "slow_service"
+      ],
+      "top_issue_predicted": [
+        "cold_coffee",
+        "high_prices"
+      ]
+    },
+    "Luxembourgish": {
+      "cases": 6,
+      "exact_match": 0.3333333333333333,
+      "complaint_detection_accuracy": 0.3333333333333333,
+      "precision": 0.6666666666666666,
+      "recall": 0.2857142857142857,
+      "f1": 0.4,
+      "tp": 2,
+      "fp": 1,
+      "fn": 5,
+      "count_abs_error": 6,
+      "gold_counts": {
+        "slow_service": 1,
+        "cold_coffee": 1,
+        "high_prices": 1,
+        "dirty_tables": 1,
+        "incorrect_order": 1,
+        "unfriendly_staff": 1,
+        "other": 1
+      },
+      "predicted_counts": {
+        "slow_service": 1,
+        "cold_coffee": 2,
+        "high_prices": 0,
+        "dirty_tables": 0,
+        "incorrect_order": 0,
+        "unfriendly_staff": 0,
+        "other": 0
+      },
+      "top_issue_gold": [
+        "cold_coffee",
+        "dirty_tables",
+        "high_prices",
+        "incorrect_order",
+        "other",
+        "slow_service",
+        "unfriendly_staff"
+      ],
+      "top_issue_predicted": [
+        "cold_coffee"
+      ]
+    }
+  }
+}

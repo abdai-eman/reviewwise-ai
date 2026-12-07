@@ -135,3 +135,59 @@ Each change is committed separately on the `m4-evaluation` branch: issue 1 [aac8
 | H08 | Mir hu laang gewaart an de Kaffi war kal. | cold_coffee; slow_service | slow_service | The two units are now separate, but the 3B model still labels only one of them. |
 | H18 | Ze deier fir e Kaffi. | high_prices | (none) | Very short Luxembourgish review. "deier" was added to the prompt and is still missed. |
 | H05 | Die Bedienung war unfreundlich, aber der Kuchen war super. | unfriendly_staff | (none) | This was correct before Issue 5: the new rule made the model more cautious about real complaints. |
+
+## Final evaluation on 15 unseen cases
+
+> **Status: dataset and keyword baseline done; model runs still to do on a laptop with Ollama.**
+> Owner: MAKNI Abdourrahmane. Drafted with Claude; labels to be checked by hand before the model runs.
+
+The M4 cases were used to tune the prompts and to write the keyword lists, so their scores are optimistic.
+[`unseen_cases.csv`](unseen_cases.csv) holds 15 new fictional reviews that were kept away from the
+final candidate's development: 6 Luxembourgish, 3 German, 3 French and 3 English. Five contain no
+complaint, six contain two complaints, and the `covers` column marks negation (5 cases) and
+sarcasm (4 cases). The labels use the same 7 categories and rules as `cases.csv`.
+
+The final candidate is commit `e6de377` on `final-improvement` (hybrid classifier from `b4c083d`).
+
+### How to run
+
+From the repository root, with Ollama running and `qwen2.5:3b` installed (`.venv\Scripts\python` on
+Windows):
+
+```bash
+git worktree add ../rw-m3 M3-submission
+git worktree add ../rw-m4 M4-submission
+.venv/bin/python evaluation/run_eval.py --system keyword --cases evaluation/unseen_cases.csv --label unseen-keyword
+.venv/bin/python evaluation/run_eval.py --system model --code ../rw-m3 --cases evaluation/unseen_cases.csv --label unseen-m3
+.venv/bin/python evaluation/run_eval.py --system model --code ../rw-m4 --cases evaluation/unseen_cases.csv --label unseen-m4
+.venv/bin/python evaluation/run_eval.py --system hybrid --cases evaluation/unseen_cases.csv --label unseen-final
+.venv/bin/python evaluation/summarize.py unseen-keyword unseen-m3 unseen-m4 unseen-final
+```
+
+`--code` imports the `reviewwise` package from another checkout, so the same script and cases are used
+for every version. Each JSON result records the code version it ran.
+
+### Results
+
+| Version | F1: original 70 | F1: new 15 | Precision (new) | Recall (new) | Median / worst request (new) |
+|---|---|---|---|---|---|
+| Keyword baseline | 0.86 | **0.25** | 38% | 19% | n/a |
+| M3 AI | 0.71 | to run | | | |
+| M4 AI | 0.83 | to run | | | |
+| Final candidate (hybrid) | to run | to run | | | |
+
+**Observed so far.**
+- The keyword baseline falls from F1 0.86 to 0.25 on new reviews. This confirms the caveat above: its
+  word lists were written after seeing the original cases. It also counts negated words as complaints
+  (N08 "keineswegs kalt", N14 "guer net kal").
+- None of the final candidate's German and Luxembourgish phrase rules (`reviewwise/keywords.py`) match
+  any of the 15 new reviews. On this set the hybrid therefore depends on the model alone, so its result
+  should be the same as M4 AI-only. The rules match whole clauses from the original cases.
+
+### Failure cases
+
+Fill in from `results/unseen-final_cases.csv` after the run (at least three, verbatim).
+
+| Case | Review | Expected | Actual | Likely reason |
+|---|---|---|---|---|
+| | | | | |
