@@ -66,6 +66,17 @@ Windows CI separately verified the full path from fresh fictional input through 
 
 After the fixes, the model beats the baseline in English (F1 0.95 vs 0.70) and French (1.00 vs 0.93), but not in German (0.84 vs 0.95) or Luxembourgish (0.50 vs 0.88). Luxembourgish reviews it does not understand are often labelled "cold coffee". The method, data, failure cases and each fix are in [evaluation/README.md](evaluation/README.md).
 
+**Final evaluation on new reviews.** The 70 original reviews were used to tune the prompt, the keyword lists and the hybrid rules, so the scores on them are optimistic: the system may have become used to those exact reviews (overfitting). To measure performance fairly, we wrote 15 new reviews that were never used for tuning and ran every version on them. The new set has 6 Luxembourgish, 3 French, 3 German and 3 English reviews, including 5 without complaints, 6 with two complaints, 5 with negation and 4 with sarcasm.
+
+| Version | F1 (original 70) | F1 (new 15) | Precision (new) | Recall (new) | Worst request |
+|---|---|---|---|---|---|
+| Keyword baseline | 0.86 | 0.25 | 38% | 19% | — |
+| M3 model | 0.71 | 0.45 | 83% | 31% | 3.75 s |
+| M4 model | 0.83 | 0.67 | 100% | 50% | 0.39 s |
+| Final hybrid | — | 0.67 | 100% | 50% | 0.42 s |
+
+On new reviews the keyword baseline drops from best to worst (F1 0.86 → 0.25), which confirms that it was fitted to the original cases. The M4 improvements carry over: the model never reported a complaint that was not there (precision 100%), but it found only half of the real ones. The final hybrid gave exactly the same answers as M4, because none of its German and Luxembourgish phrase rules matched a new review. Luxembourgish is still the weakest language (F1 0.44 vs 0.80 for the others), and all four sarcastic reviews were missed. With only 15 cases, these results are indicative. The data, per-language results and failure cases are in [evaluation/README.md](evaluation/README.md#final-evaluation-on-15-unseen-cases).
+
 ## 7. Limitations, risks, privacy and ethics
 
 1. The model can miss or misclassify complaints and praise. Users should check the original passages before acting on a finding.
@@ -90,6 +101,7 @@ In M4, the approach stayed local, so there is still no API fee. Analysis takes a
 - **M2:** ChatGPT assisted with code and prompts, and Qwen2.5 3B was used in the experiments.
 - **M3:** Codex assisted with implementation, automated tests, and documentation.
 - **M4:** Claude Code assisted evaluation script set up, implemented the five fixes, and documentation.
+- **Final evaluation:** Claude assisted with drafting the 15 new test cases, the multi-version evaluation scripts and the evaluation write-up.
 - OpenAI Codex helped review the codebase, implement and test the hybrid classifier, run the 70-case development benchmark, and draft the technical documentation and slides. We ran the full hybrid benchmark on Windows and confirmed it completed all 70 cases with zero failures.
 
 ## 10. Who did what
@@ -105,3 +117,9 @@ In M4, the approach stayed local, so there is still no API fee. Analysis takes a
 - **MAKNI Abdourrahmane:** Evaluated and hand-wrote the expected labels for the test cases, and inspected the evaluation results for each M4 fix.
 - **HAFT Benjamin:** Contributed to application development, helped write the README, ran the evaluation iteration fixes.
 - **ABDAI Eman:** Evaluated and hand-wrote the expected labels for the test cases, and inspected the evaluation results for each M4 fix.
+
+### Final project contributions
+
+- **MAKNI Abdourrahmane:** Wrote and labelled 15 new review cases (with Claude assistance), extended the evaluation script to compare M3, M4 and the final version on the same cases, ran the final evaluation, analysed the failure cases, and wrote the evaluation sections of the README.
+- **HAFT Benjamin:** 
+- **ABDAI Eman:** Implemented the hybrid classifier with German and Luxembourgish phrase rules (with Codex assistance), and updated the architecture diagram, technical README sections and technical slides.
