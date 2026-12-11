@@ -7,8 +7,9 @@ digraph ReviewWise {
     label="USER'S COMPUTER";
     color="#3b8060"; style="rounded"; fontname="Arial"; fontsize=16;
     ui [label="Streamlit browser interface\nPaste reviews or upload a UTF-8 CSV"];
-    worker [label="Background worker\nValidate input and split into evidence units"];
-    runtime [label="Local Ollama · 127.0.0.1:11434\nQwen2.5 3B · temperature 0\nCompact prompt + schema · one review per request"];
+    worker [label="Background worker · jobs.py / pipeline.py\nValidate input and split into evidence units"];
+    runtime [label="Local Ollama · 127.0.0.1:11434\nQwen2.5 3B · temperature 0\nOne review per request · no API key required"];
+    settings [label="prompts.py · extraction prompt\nconfig.py · model and loopback endpoint\npipeline.py · inference settings", fillcolor="#f4f4f4"];
     validate [label="Validate review IDs, category IDs and unit numbers\nRestore and verify original quotations"];
     cache [shape=cylinder, label="Session cache\nValidated AI evidence", fillcolor="#e7f5ec"];
     rules [label="Apply precise German and Luxembourgish phrase rules\nUse AI evidence for unmatched or ambiguous clauses\nValidate final labels and original quotations", fillcolor="#fff5dd"];
@@ -17,6 +18,7 @@ digraph ReviewWise {
     setup [label="First-time setup\nDownload dependencies and model weights", fillcolor="#f4f4f4"];
 
     ui -> worker [label="review text"];
+    settings -> worker [label="prompt and model settings", style=dashed];
     worker -> runtime [label="fresh review + numbered units"];
     worker -> cache [label="look up reusable evidence"];
     runtime -> validate [label="structured AI labels"];
@@ -31,5 +33,6 @@ digraph ReviewWise {
   }
 
   internet [shape=box, fillcolor="#f4f4f4", label="External software and model registries"];
-  internet -> setup [style=dashed, label="first-time downloads"];
+  setup -> internet [style=dashed, label="dependency and model download requests"];
+  internet -> setup [style=dashed, label="packages and weights", constraint=false];
 }
