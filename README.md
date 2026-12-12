@@ -4,17 +4,19 @@
 
 ## 1. What it does
 
-ReviewWise helps small businesses in Luxembourg make better use of customer reviews in French, German, Luxembourgish, and English. Users paste reviews or upload a CSV. The app groups recurring complaints, shows positive feedback and original supporting passages, and suggests practical improvements.
-
-**Our main question:** What should this business improve this week?
+ReviewWise shows small businesses in Luxembourg what to improve this week, based on their customer reviews in French, German, Luxembourgish and English. The owner pastes reviews or uploads a CSV. A local AI model, checked by Python rules, groups recurring complaints, shows positive feedback, links every finding to the original sentences and suggests practical next steps. Reviews are analysed on the owner's own computer, with no API fees and no review text sent to outside services.
 
 ## 2. Users and value proposition
 
-**Target users:** Owners and managers of small businesses in Luxembourg, particularly independent cafés, restaurants, and hotels. The M3 prototype focuses on cafés.
+| Role | Who |
+|---|---|
+| **User** | The manager, supervisor or front-desk employee who reads the reviews |
+| **Payer** | The owner of an independent café, restaurant or small hotel |
+| **Decision-maker** | The owner; in hotel groups, the general or regional manager |
 
-**Potential customers:** Small businesses that regularly review customer feedback.
+**Problem.** Reviews arrive in four languages on several platforms. Our M1 interviews found that staff read them by hand: up to 30 minutes a week at a 30-room hotel, and weekly or every two weeks at a specialty café. Neither business uses review software, and recurring problems written in different languages are easy to miss.
 
-**Value proposition:** ReviewWise helps owners understand multilingual feedback and identify practical improvements based on recurring complaints. Each business receives an analysis based on the reviews it supplies.
+**Value proposition.** For owners of small cafés, restaurants and hotels in Luxembourg who receive reviews in several languages, ReviewWise is a local AI review analyser that turns a week of reviews into a short, evidence-linked list of what to fix first, unlike reading every review by hand or paying about $300 a month for a review-management platform.
 
 ## 3. How to run it
 
@@ -81,11 +83,14 @@ On new reviews the keyword baseline drops from best to worst (F1 0.86 → 0.25),
 
 ## 7. Limitations, risks, privacy and ethics
 
-1. The model can miss or misclassify complaints and praise. Users should check the original passages before acting on a finding.
-2. Local analysis can be slow on laptops with limited memory.
-3. The “Other” category can group unrelated complaints.
-4. The reporting week is selected by the user. The app does not verify or filter review dates.
-5. **Found in M4:** Luxembourgish accuracy is low (F1 0.50 in our evaluation), so findings from Luxembourgish reviews need extra checking.
+**Limitations.**
+
+1. The model can miss or misclassify complaints. On 15 unseen reviews it found only half of the real complaints (recall 50%), although it reported no false ones. Users should check the original passages before acting.
+2. Luxembourgish is the weakest language (F1 0.44 on unseen reviews), and all four sarcastic reviews were missed.
+3. Local analysis can be slow on laptops with limited memory.
+4. The "Other" category can group unrelated complaints.
+5. The reporting week is selected by the user. The app does not verify or filter review dates.
+6. Qwen2.5 3B is released under the Qwen Research License, which allows use "for research or evaluation purposes only". Our course project is covered, but selling ReviewWise with this model would need a separate licence from Alibaba Cloud, or a switch to an Apache-2.0 model such as Qwen2.5 7B (see the [business case](docs/business_case.md#10-risks)).
 
 **Personal data and retention.** Reviews may contain names or other details about customers and staff. Analysis runs through Ollama on the same computer, with no external AI service or API key. First-time setup downloads dependencies and model weights. Review data and validated evidence can remain in memory during the session. Reports saved or exported by the user can include original review text and remain on the device until deleted. Use reviews you have a lawful basis to process and remove unnecessary identifiers before sharing inputs or reports.
 
@@ -97,11 +102,21 @@ On new reviews the keyword baseline drops from best to worst (F1 0.86 → 0.25),
 
 ## 8. Business case
 
-Our early customer research focused on small hospitality businesses in Luxembourg. The café supervisor we interviewed was interested in practical improvement suggestions. The hotel receptionist reported spending less than 30 minutes per week handling reviews and saw more potential value for larger hotels.
+The full business case, with every source, assumption and calculation, is in [docs/business_case.md](docs/business_case.md).
 
-Local inference has no metered API fee. Pricing and willingness to pay remain open, and hardware and electricity costs have not been measured. The M1 interviews and M2 cost estimate are in the [project log](PROJECT_LOG.md).
-
-In M4, the approach stayed local, so there is still no API fee. Analysis takes about 0.3 s per review on an Apple M5 Pro laptop.
+| | |
+|---|---|
+| **Segment** | 2,752 active accommodation and food-service enterprises in Luxembourg in 2023 (STATEC, *Luxembourg in Figures 2026*, p. 50), counted as one location each. Assuming 60% have enough reviews to need help, about 1,650 locations. Target: 100 paying locations in year 1. |
+| **Model and price** | Subscription, €19 per location per month (or €190 a year). Evidence: 30 minutes of reading a week is worth €34.71 a month at the unskilled minimum wage (€16.02/h, June 2026), and Birdeye costs $299–$449 per location per month. |
+| **Unit** | One active paying location per month, about 100 reviews. |
+| **AI cost per unit** | €0: Qwen2.5 3B runs locally, at 0.32 s per review (final version, Apple M5 Pro; see the [latency measurement](docs/business_case.md#latency-measurement)). The same work through GPT-4.1 mini ($0.40 / $1.60 per 1M input/output tokens) would cost about $0.03 a month. |
+| **Other variable costs** | Stripe fees €0.54 + support (10 min at €22/h) €3.67 = **€4.21** |
+| **Contribution margin** | €19.00 − €4.21 = **€14.79 (77.8%)** |
+| **Fixed costs and break-even** | €250 a month → €250 ÷ €14.79 = **17 locations**. Paying one person at minimum wage plus 15% employer contributions as well: (€250 + €3,187.03) ÷ €14.79 = **233 locations**. |
+| **Go-to-market** | Visits to cafés in Luxembourg City and Esch-sur-Alzette with a free first month, HORESCA and the Chamber of Commerce. Estimated acquisition cost €75, paid back in 5.1 months. |
+| **Competition** | Reading by hand (status quo), free platform tools (Google Business Profile, Booking.com), Birdeye, Trustpilot Business and copy-pasting into ChatGPT. ReviewWise is cheaper, keeps reviews local, counts complaints across languages and links each one to evidence. |
+| **Main risks** | Model licence (Qwen2.5 3B is for research and evaluation only), Luxembourgish accuracy, data rights (no scraping), GDPR, and dependence on Ollama and open model weights. |
+| **Next €50,000 over 3 months** | A developer (€24k), Luxembourgish labelled data (€5k), a sales and support student (€6k), marketing (€7k), legal review (€4k), test hardware and contingency (€4k). Goal: 30 paying pilots and Luxembourgish F1 ≥ 0.75. |
 
 ## 9. AI tools the team used
 
@@ -110,24 +125,13 @@ In M4, the approach stayed local, so there is still no API fee. Analysis takes a
 - **M3:** Codex assisted with implementation, automated tests, and documentation.
 - **M4:** Claude Code assisted evaluation script set up, implemented the five fixes, and documentation.
 - **Final evaluation:** Claude assisted with drafting the 15 new test cases, the multi-version evaluation scripts and the evaluation write-up.
+- **Final business case:** Claude Code helped search for sources (STATEC, minimum wage, competitor and API prices, the model licence), check the arithmetic and draft the business case and the business slides.
 - OpenAI Codex helped review the codebase, implement and test the hybrid classifier, run the 70-case development benchmark, and draft the technical documentation and slides. We ran the full hybrid benchmark on Windows and confirmed it completed all 70 cases with zero failures.
 
 ## 10. Who did what
 
-### Contributions since M2
-
-- **MAKNI Abdourrahmane:** Reviewed the full project, tested the application, and created the demo video.
-- **HAFT Benjamin:** Contributed to application development and helped write the README.
-- **ABDAI Eman:** Developed ReviewWise with Codex assistance and worked on the M3 summary PDF and project log.
-
-### M4 contributions
-
-- **MAKNI Abdourrahmane:** Evaluated and hand-wrote the expected labels for the test cases, and inspected the evaluation results for each M4 fix.
-- **HAFT Benjamin:** Contributed to application development, helped write the README, ran the evaluation iteration fixes.
-- **ABDAI Eman:** Evaluated and hand-wrote the expected labels for the test cases, and inspected the evaluation results for each M4 fix.
-
-### Final project contributions
-
-- **MAKNI Abdourrahmane:** Wrote and labelled 15 new review cases (with Claude assistance), extended the evaluation script to compare M3, M4 and the final version on the same cases, ran the final evaluation, analysed the failure cases, and wrote the evaluation sections of the README.
-- **HAFT Benjamin:** 
-- **ABDAI Eman:** Implemented the hybrid classifier with German and Luxembourgish phrase rules (with Codex assistance), and updated the architecture diagram, technical README sections and technical slides.
+| Member | M2–M4 | Final package |
+|---|---|---|
+| **MAKNI Abdourrahmane** | Reviewed the full project, tested the application, created the demo video, inspected results for each M4 fix. | Wrote and labelled 15 new review cases (with Claude assistance), extended the evaluation script to compare M3, M4 and the final version on the same cases, ran the final evaluation and verified it on the final commit, analysed the failure cases, wrote the evaluation sections of the README, made the evaluation slides, and recorded the backup demo video. |
+| **HAFT Benjamin** | Contributed to application development, helped write the README, created and ran evaluation iteration fixes, evaluated and inspected results for each M4 fix. | Researched and wrote the business case (market size, pricing, unit economics, break-even, go-to-market, competition, risks, next steps), measured the final version's latency, updated the limitations, added `.env.example`, coordinated the README and PROJECT_LOG, and made the business slides. |
+| **ABDAI Eman** | Developed ReviewWise with Codex assistance, worked on the M3 summary PDF and project log, evaluated and hand-wrote the expected labels for test cases, inspected results for each M4 fix. | Implemented the hybrid classifier with German and Luxembourgish phrase rules (with Codex assistance), updated the M5 architecture diagram, technical README sections and technical slides, and wrote the privacy, risk and ethics section. |
