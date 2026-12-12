@@ -24,6 +24,8 @@ ReviewWise helps small businesses in Luxembourg make better use of customer revi
 4. Select the reporting week, then paste one review per line or upload a UTF-8 CSV with a `review` column. Try [Workbook1.csv](examples/Workbook1.csv) for a sample.
 5. Click **Find my next improvements**. Open **Review evidence** to check the original passages behind the report.
 
+**M5 presentation backup:** [Watch Abdourrahmane Makni’s ReviewWise demo](https://www.youtube.com/watch?v=-YUPeBeKwa4&feature=youtu.be).
+
 The [M3 demo](https://www.youtube.com/watch?v=BEC7LJjvb2o) shows the earlier application.
 
 ## 4. Architecture
@@ -85,7 +87,13 @@ On new reviews the keyword baseline drops from best to worst (F1 0.86 → 0.25),
 4. The reporting week is selected by the user. The app does not verify or filter review dates.
 5. **Found in M4:** Luxembourgish accuracy is low (F1 0.50 in our evaluation), so findings from Luxembourgish reviews need extra checking.
 
-Reviews are processed locally. Saved reports contain original review text. Use reviews you have permission to process and remove unnecessary personal information before sharing a CSV or report.
+**Personal data and retention.** Reviews may contain names or other details about customers and staff. Analysis runs through Ollama on the same computer, with no external AI service or API key. First-time setup downloads dependencies and model weights. Review data and validated evidence can remain in memory during the session. Reports saved or exported by the user can include original review text and remain on the device until deleted. Use reviews you have a lawful basis to process and remove unnecessary identifiers before sharing inputs or reports.
+
+**Interview consent.** The project log summarizes two M1 interviews. The project records do not specify what the interviewees agreed could be published or whether they agreed to be identified.
+
+**Bias and oversight.** On the 15 unseen reviews, Luxembourgish F1 was 0.44, compared with 0.80 for each of the other three languages. The model missed all four sarcastic complaints. Check original quotes before acting on findings and avoid using the report to assess individual employees.
+
+**EU AI Act.** The intended use is to summarize hospitality feedback. That use appears outside the high-risk categories in Annex III. Any use for individual employee evaluation would require a separate assessment.
 
 ## 8. Business case
 
