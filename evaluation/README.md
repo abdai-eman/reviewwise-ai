@@ -177,7 +177,7 @@ warm-up request).
 | Keyword baseline | 0.86 | **0.25** | 38% | 19% | 20% | 10 | n/a | <0.001 |
 | M3 AI (`M3-submission`) | 0.71 | **0.45** | 83% | 31% | 33% | 12 | 0.63 s / 3.75 s | 0.51 |
 | M4 AI (`M4-submission`) | 0.83 | **0.67** | 100% | 50% | 53% | 8 | 0.24 s / 0.39 s | 0.29 |
-| Final candidate (hybrid, `e6de377`) | not measured here | **0.67** | 100% | 50% | 53% | 8 | 0.24 s / 0.42 s | 0.29 |
+| Final candidate (hybrid, `e6de377`) | 0.97 | **0.67** | 100% | 50% | 53% | 8 | 0.24 s / 0.42 s | 0.29 |
 
 F1 by language on the new cases (number of cases):
 
@@ -203,8 +203,11 @@ F1 by language on the new cases (number of cases):
 - **The top issue is still wrong.** The most frequent real complaints are dirty tables, incorrect
   order and slow service (3 reviews each). The final candidate reports cold coffee, dirty tables and incorrect
   order, so slow service would be missing from the owner's top issues.
+- **The hybrid is fitted to the original cases.** It scores F1 0.97 on the original 70 cases (Luxembourgish 1.00) but 0.67 on the new ones (Luxembourgish 0.44). This is the largest gap of all versions.
 - **The sample is small.** With 15 cases, one review changes F1 noticeably, so differences between
   versions are indicative only.
+
+**Verification on the final commit.** On 12 December both runs were repeated on commit `6b793d8` (`verify-final-unseen`, `verify-final-original`). The app code is unchanged since `e6de377`. The 15 new cases gave the same predictions as `unseen-final` (F1 0.67), and the original 70 cases gave F1 0.97 (precision 100%, recall 95%, worst request 0.85 s).
 
 ### Failure cases
 

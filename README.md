@@ -73,9 +73,9 @@ After the fixes, the model beats the baseline in English (F1 0.95 vs 0.70) and F
 | Keyword baseline | 0.86 | 0.25 | 38% | 19% | — |
 | M3 model | 0.71 | 0.45 | 83% | 31% | 3.75 s |
 | M4 model | 0.83 | 0.67 | 100% | 50% | 0.39 s |
-| Final hybrid | — | 0.67 | 100% | 50% | 0.42 s |
+| Final hybrid | 0.97 | 0.67 | 100% | 50% | 0.42 s |
 
-On new reviews the keyword baseline drops from best to worst (F1 0.86 → 0.25), which confirms that it was fitted to the original cases. The M4 improvements carry over: the model never reported a complaint that was not there (precision 100%), but it found only half of the real ones. The final hybrid gave exactly the same answers as M4, because none of its German and Luxembourgish phrase rules matched a new review. Luxembourgish is still the weakest language (F1 0.44 vs 0.80 for the others), and all four sarcastic reviews were missed. With only 15 cases, these results are indicative. The data, per-language results and failure cases are in [evaluation/README.md](evaluation/README.md#final-evaluation-on-15-unseen-cases).
+On new reviews the keyword baseline drops from best to worst (F1 0.86 → 0.25), which confirms that it was fitted to the original cases. The M4 improvements carry over: the model never reported a complaint that was not there (precision 100%), but it found only half of the real ones. The final hybrid scores 0.97 on the original reviews but 0.67 on new ones (Luxembourgish 1.00 vs 0.44): its German and Luxembourgish phrase rules fix the original cases but matched no new review, so on new reviews it gave exactly the same answers as M4. Luxembourgish is still the weakest language (F1 0.44 vs 0.80 for the others), and all four sarcastic reviews were missed. With only 15 cases, these results are indicative. We re-ran both evaluations on the final commit (`6b793d8`) on 12 December and got the same results. The data, per-language results and failure cases are in [evaluation/README.md](evaluation/README.md#final-evaluation-on-15-unseen-cases).
 
 ## 7. Limitations, risks, privacy and ethics
 
