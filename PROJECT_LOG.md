@@ -212,3 +212,41 @@ The approach did not change, so there is still no API fee. Each review is now on
 
 - Improve Luxembourgish, for example by combining keyword rules with the model or by testing a larger model.
 - Write about 15 new reviews that we did not use while making the fixes, to check that the fixes were not tuned to this test set.
+
+## Final package
+
+**Date:** 13 December 2026
+
+### What changed since M4
+
+- **Hybrid classifier (Eman Abdai):** German and Luxembourgish phrase rules in [`reviewwise/keywords.py`](reviewwise/keywords.py) can add a missing complaint or correct a "cold coffee" label. Otherwise the result from Qwen2.5 3B is used. The architecture diagram and technical README sections were updated.
+- **Independent evaluation (Abdourrahmane Makni):** 15 new reviews that were never used for tuning (6 Luxembourgish, 3 French, 3 German, 3 English). The keyword baseline, M3, M4 and the final hybrid were all run on them, and both evaluations were re-run on the final commit with the same results.
+- **Business case (Benjamin Haft):** market size, pricing, unit economics, break-even, go-to-market, competition, risks and next steps in [docs/business_case.md](docs/business_case.md), plus the updated limitations in the README.
+- **Privacy, risk and ethics (Eman Abdai):** personal data and retention, interview consent, bias and the EU AI Act in README section 7.
+
+### Evaluation on new reviews
+
+| Version | F1 (original 70) | F1 (new 15) | Precision (new) | Recall (new) |
+|---|---|---|---|---|
+| Keyword baseline | 0.86 | 0.25 | 38% | 19% |
+| M3 model | 0.71 | 0.45 | 83% | 31% |
+| M4 model | 0.83 | 0.67 | 100% | 50% |
+| Final hybrid | 0.97 | 0.67 | 100% | 50% |
+
+The final hybrid's 0.97 on the original 70 is optimistic, because its phrase rules were written while looking at those reviews (run on 11 December 2026, commit `6b793d8`). The keyword baseline was fitted to the original cases too and falls to last place on new reviews. The M4 improvements carry over, but the model finds only half of the real complaints. The hybrid rules did not match any new review, so the hybrid gave the same answers as M4. Luxembourgish (F1 0.44) and sarcasm remain the main weaknesses. Details are in [evaluation/README.md](evaluation/README.md).
+
+### Business case
+
+- **Segment:** 2,752 active accommodation and food-service enterprises in Luxembourg in 2023 (STATEC), counted as one location each. About 1,650 are assumed to have enough reviews to need help.
+- **Price:** €19 per location per month. Evidence: the hotel we interviewed spends up to 30 minutes a week on reviews, worth €34.71 a month at the minimum wage. Review platforms such as Birdeye cost $299–$449 per location per month.
+- **Unit economics:** the AI cost is €0 because the model runs locally. Variable costs are €4.21 (payments and support), leaving a contribution margin of €14.79 (77.8%).
+- **Break-even:** 17 paying locations on €250 a month of fixed costs, or 233 if one person is also paid the minimum wage plus 15% employer contributions.
+- **Main new risk:** Qwen2.5 3B is under the Qwen Research License ("for research or evaluation purposes only"). Selling ReviewWise would need a licence from Alibaba Cloud or a switch to an Apache-2.0 model such as Qwen2.5 7B.
+
+### Cost
+
+There is still no API fee. With the final version (commit `6b793d8`) on an Apple M5 Pro laptop with 48 GB of memory, analysis takes 0.32 s per review on the 15 new reviews (median request 0.29 s, worst 0.46 s) and 0.31 s on the original 70 (worst 0.48 s). For comparison, running the same requests through GPT-4.1 mini would cost about $0.03 per location per month.
+
+### Submission
+
+The final package is tagged `final-submission`. It contains the code, the README against the ten headings, the architecture diagram, both evaluation sets, the business case, the slides as PDF and the backup demo video. Each member submits an individual reflection on Moodle.

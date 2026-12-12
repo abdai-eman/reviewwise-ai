@@ -17,6 +17,7 @@ from reviewwise.config import (
     CATEGORIES, MAX_REVIEW_LENGTH, MAX_REVIEWS, MODEL, OLLAMA_URL, REQUEST_TIMEOUT,
 )
 from reviewwise.prompts import COMPACT_PROMPT
+from reviewwise.keywords import keyword_evidence
 from reviewwise.evidence import Packet, decode_packet, review_groups, response_schema, wire_reviews
 
 
@@ -210,7 +211,33 @@ def extraction_cache_key(review, digest):
     return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
-def analyze_reviews(reviews, progress=None, cache=None, on_update=None, should_stop=None):
+def apply_keyword_rules(review, extraction):
+    matches = keyword_evidence(review.text)
+    if not matches:
+        return extraction
+
+    complaints = list(extraction.complaints)
+    for quote, category in matches.items():
+        # A known M4 error is assigning cold coffee to an unrelated unit.
+        # Replace that label only when the exact same unit has a precise rule.
+        if category != "cold_coffee":
+            complaints = [
+                complaint for complaint in complaints
+                if (complaint.quote, complaint.category) != (quote, "cold_coffee")
+            ]
+        if len(complaints) < 20 and not any(
+            complaint.quote == quote and complaint.category == category for complaint in complaints
+        ):
+            complaints.append(Complaint(category=category, quote=quote))
+
+    combined = Extraction(
+        positives=[quote for quote in extraction.positives if quote not in matches],
+        complaints=complaints,
+    )
+    return validate_extraction(combined.model_dump_json(), review)
+
+
+def analyze_reviews(reviews, progress=None, cache=None, on_update=None, should_stop=None, *, hybrid=True):
     # Validate again at the boundary, including callers other than the UI.
     reviews = make_reviews([review.text for review in reviews])
     start = time.perf_counter()
@@ -233,11 +260,13 @@ def analyze_reviews(reviews, progress=None, cache=None, on_update=None, should_s
 
         def save(review, extraction, is_reused=False):
             nonlocal reused
-            analyses[review.number] = Analysis(review, extraction)
+            final = apply_keyword_rules(review, extraction) if hybrid else extraction
+            analyses[review.number] = Analysis(review, final)
             reused += int(is_reused)
             if cache is not None and digest != "unknown" and not is_reused:
                 while len(cache) >= MAX_REVIEWS:
                     cache.pop(next(iter(cache)))
+                # Cache raw AI evidence so both modes can reuse it safely.
                 cache[extraction_cache_key(review, digest)] = extraction.model_dump_json()
             if progress:
                 progress(len(analyses) + len(failures), len(reviews))

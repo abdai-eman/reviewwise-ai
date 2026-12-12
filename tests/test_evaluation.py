@@ -16,6 +16,15 @@ class EvaluationTests(unittest.TestCase):
         self.assertGreaterEqual(len(cases), 20)
         self.assertEqual(len({case["case_id"] for case in cases}), len(cases))
 
+    def test_unseen_cases_file_is_valid(self):
+        cases = run_eval.load_cases(ROOT / "evaluation/unseen_cases.csv")
+        self.assertEqual(len(cases), 15)
+        languages = [case["language"] for case in cases]
+        self.assertEqual({lang: languages.count(lang) for lang in set(languages)},
+                         {"Luxembourgish": 6, "German": 3, "French": 3, "English": 3})
+        original = {case["review"] for case in run_eval.load_cases()}
+        self.assertFalse(original & {case["review"] for case in cases})
+
     def test_score_counts_label_errors(self):
         cases = [{"gold": {"cold_coffee", "slow_service"}}, {"gold": set()}, {"gold": {"other"}}]
         predictions = [{"cold_coffee"}, {"high_prices"}, {"other"}]
